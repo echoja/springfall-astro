@@ -1,0 +1,39 @@
+#!/usr/bin/env tsx
+
+import { readFileSync } from "node:fs";
+import { resolve, relative } from "node:path";
+import { glob } from "node:fs/promises";
+import { load } from "js-yaml";
+import { articleSchema } from "@/schemas/article";
+
+const ARTICLES_DIR = resolve(import.meta.dirname, "../src/content/articles");
+
+function parseFrontmatter(raw: string): Record<string, unknown> {
+  const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  if (!match) return {};
+  return (load(match[1]) as Record<string, unknown>) ?? {};
+}
+
+let errors = 0;
+
+for await (const filePath of glob(`${ARTICLES_DIR}/**/*.mdx`)) {
+  const raw = readFileSync(filePath, "utf-8");
+  const data = parseFrontmatter(raw);
+  const result = articleSchema.safeParse(data);
+
+  if (!result.success) {
+    const rel = relative(process.cwd(), filePath);
+    console.error(`\n✗ ${rel}`);
+    for (const issue of result.error.issues) {
+      console.error(`  ${issue.path.join(".")}: ${issue.message}`);
+    }
+    errors++;
+  }
+}
+
+if (errors > 0) {
+  console.error(`\n${errors} file(s) with invalid frontmatter.`);
+  process.exit(1);
+} else {
+  console.log("All frontmatter is valid.");
+}

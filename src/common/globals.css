@@ -5,6 +5,16 @@
 @theme {
   --breakpoint-xs: 480px;
 
+  --radius: calc(0.25rem * var(--corner-radius-scale));
+  --radius-xs: calc(0.125rem * var(--corner-radius-scale));
+  --radius-sm: calc(0.25rem * var(--corner-radius-scale));
+  --radius-md: calc(0.375rem * var(--corner-radius-scale));
+  --radius-lg: calc(0.5rem * var(--corner-radius-scale));
+  --radius-xl: calc(0.75rem * var(--corner-radius-scale));
+  --radius-2xl: calc(1rem * var(--corner-radius-scale));
+  --radius-3xl: calc(1.5rem * var(--corner-radius-scale));
+  --radius-4xl: calc(2rem * var(--corner-radius-scale));
+
   --font-sans:
     "Pretendard GOV Variable", "Pretendard GOV", "Pretendard Variable",
     "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, Roboto,
@@ -43,15 +53,23 @@
   ::backdrop,
   ::file-selector-button {
     border-color: var(--stroke);
+    corner-shape: squircle;
   }
 }
 
 :root {
+  --corner-radius-scale: 1;
   --background: var(--color-white);
   --background-muted: var(--color-gray-100);
   --foreground: var(--color-gray-800);
   --foreground-muted: var(--color-gray-500);
   --stroke: var(--color-gray-200);
+}
+
+@supports (corner-shape: squircle) {
+  :root {
+    --corner-radius-scale: 3;
+  }
 }
 
 .dark {
@@ -120,6 +138,14 @@
     @apply my-[1.2em];
   }
 
+  article .inline-date {
+    @apply whitespace-nowrap
+    /* TODO: 스타일 채워넣기 */
+    /* @apply font-mono text-[75%] whitespace-nowrap; */
+    /* background-color: color-mix(in srgb, currentColor 7%, transparent); */
+    /* border-color: color-mix(in srgb, currentColor 14%, yellow); */
+  }
+
   article kbd {
     @apply border text-gray-500 text-xs font-bold border-gray-300 bg-gray-100 rounded-sm py-0.5 px-1 leading-tight whitespace-nowrap;
     box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.1),
@@ -160,4 +186,69 @@ article .heading-anchor:hover {
 
 article .heading-anchor svg {
   @apply w-4 h-4;
+}
+
+/* Native Cross-Document View Transitions */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition {
+  background-color: transparent;
+}
+
+@keyframes page-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+::view-transition-old(root) {
+  animation: 0.14s ease-out both page-fade-out;
+}
+
+::view-transition-new(root) {
+  animation: 0.14s ease-out both page-fade-in;
+}
+
+.site-header-brand {
+  view-transition-name: site-header-brand;
+}
+
+::view-transition-group(site-header-brand) {
+  animation: none;
+}
+
+::view-transition-old(site-header-brand) {
+  animation: none;
+  opacity: 0;
+}
+
+::view-transition-new(site-header-brand) {
+  animation: none;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }

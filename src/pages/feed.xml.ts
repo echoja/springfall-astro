@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 import dayjs from "dayjs";
+import { getArticlePath } from "@modules/article/url";
 
 function escapeXml(s: string): string {
   return s
@@ -17,11 +18,12 @@ export const GET: APIRoute = async ({ site }) => {
 
   const allArticles = await getCollection("articles");
 
-  // Deduplicate by translationKey, prefer ko
+  // Deduplicate by translationKey, prefer ko, exclude drafts
   const seen = new Set<string>();
   const articles = allArticles
     .sort((a, b) => dayjs(b.data.createdAt).diff(dayjs(a.data.createdAt)))
     .filter((a) => {
+      if (a.data.status === "draft") return false;
       const locale = a.data.locale ?? "ko";
       if (locale !== "ko") return false;
       if (a.data.translationKey) {
@@ -33,13 +35,7 @@ export const GET: APIRoute = async ({ site }) => {
 
   const itemsXml = articles
     .map((article) => {
-      const parts = article.id.split("/");
-      const yearMonth = parts[0];
-      const slug = parts[1];
-      const hasTranslation = !!article.data.translationKey;
-      const url = hasTranslation
-        ? `${BASE}/ko/article/${yearMonth}/${slug}/`
-        : `${BASE}/article/${yearMonth}/${slug}/`;
+      const url = `${BASE}${getArticlePath(article)}`;
 
       return `    <item>
       <title>${escapeXml(article.data.title)}</title>
