@@ -6,5 +6,9 @@ allowBuilds:
 minimumReleaseAge: 10080
 
 overrides:
+  # Match the direct KaTeX/CSS version while remark-math and rehype-katex require vulnerable 0.16.x.
+  # GHSA-238p-pmpm-9mq7. Remove when their upstream ranges resolve patched KaTeX versions.
   'katex@>=0.11.0 <0.18.2': 0.19.1
+  # Miniflare still resolves vulnerable ws 8.x. GHSA-37g9-w4hg-h9qr requires at least 8.23.0.
+  # Remove when an eligible Wrangler/Miniflare update resolves patched ws without this override.
   'ws@>=8.0.0 <8.23.0': 8.23.0
