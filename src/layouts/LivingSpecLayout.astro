@@ -1,0 +1,49 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import Header from "@modules/layout/Header.astro";
+
+interface Props {
+  frontmatter: { title: string; description: string };
+}
+
+const { title, description } = Astro.props.frontmatter;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  lang="ko"
+  canonicalUrl={new URL(Astro.url.pathname, Astro.site).href}
+  noIndex={true}
+>
+  <Header />
+  <main class="mb-24">
+    <article class="leading-[1.84] break-keep">
+      <h1 class="text-3xl font-bold sm:text-4xl">{title}</h1>
+      <p class="text-foreground-muted mt-2">{description}</p>
+      <slot />
+    </article>
+  </main>
+</BaseLayout>
+
+<style>
+  article :global(h2) {
+    margin-top: 3.5rem;
+    font-size: 1.75rem;
+  }
+
+  article :global(h3) {
+    text-wrap: pretty;
+    line-height: 1.5;
+  }
+
+  article :global(h3:has(+ .waiting)) {
+    margin-bottom: 0.25rem;
+  }
+
+  article :global(.waiting) {
+    color: var(--foreground-muted);
+    font-size: 0.925rem;
+    margin: 0;
+  }
+</style>

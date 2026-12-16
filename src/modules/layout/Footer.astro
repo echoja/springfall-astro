@@ -40,7 +40,7 @@ const themeLabels = {
 ---
 
 <footer class="text-center">
-  <div class="mt-10 mb-4 flex items-center justify-center gap-3">
+  <div class="mt-10 mb-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 sm:gap-x-3">
     {buttons.map(({ link, icon, label }) => (
       <a
         href={addUtmSource(link)}
@@ -53,6 +53,7 @@ const themeLabels = {
       </a>
     ))}
     <a href="/ko/til/" class="px-2 text-xs font-bold">TIL</a>
+    <a href="/ko/living-spec/" class="px-2 text-xs font-bold">Living Spec</a>
   </div>
   <div></div>
   <div>
